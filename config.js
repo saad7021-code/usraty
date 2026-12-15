@@ -1,10 +1,10 @@
 // إعدادات Firebase لتطبيق «أسرتي الجميلة»
-// الصق هنا القيم التي ظهرت لك في Firebase (Project settings ← Your apps)
 window.FB_CONFIG = {
-  apiKey: "PASTE_API_KEY",
+  apiKey: "AIzaSyCwB8UXrSiKQJUaceJfXsRiBiAq3WUND4M",
   authDomain: "usraty-aljameela.firebaseapp.com",
   projectId: "usraty-aljameela",
   storageBucket: "usraty-aljameela.firebasestorage.app",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  messagingSenderId: "354978353647",
+  appId: "1:354978353647:web:e21c77f2e24cc8ba29661a",
+  measurementId: "G-1FJ927XJSF"
 };
