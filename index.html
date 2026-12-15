@@ -321,7 +321,7 @@ juz:{name:'قراءة جزء من القرآن (رمضان)',ic:'quran',type:'on
 fast:{name:'صيام الاثنين والخميس',ic:'moon',type:'one',pts:3,days:[1,4]}
 };
 
-const S={roster:null,rosterOk:false,authed:false,reg:{},mode:null,cfg:null,logs:{},rewards:{},goals:{},quiz:{},who:null,tab:'today',err:null};
+const S={roster:null,rosterOk:false,authed:false,reg:{},reqs:{},codes:{},mode:null,cfg:null,logs:{},rewards:{},goals:{},quiz:{},who:null,tab:'today',err:null};
 const C=()=>S.cfg||S.roster||null;
 
 /* ---------- daily quiz: [topic, question, correct, wrong, wrong] ---------- */
@@ -739,8 +739,9 @@ function memLog(m){const t=today(),now=new Date(),pym=ds(new Date(now.getFullYea
 function mgrV(){const tabs=[['ov','المؤشرات'],['wal','المحافظ']];if(mtnOn())tabs.push(['mtn','الجبل']);tabs.push(['rep','تقرير الجمعة'],['set','الإعدادات']);if(!tabs.some(t=>t[0]===S.tab))S.tab='ov';
  return `${tabsH(tabs)}${S.tab==='rep'?mgrRep():S.tab==='set'?mgrSet():S.tab==='wal'?mgrWal():S.tab==='mtn'?`<div class="narrow">${mtnV()}</div>`:mgrOv()}`}
 function mgrOv(){const ms=S.cfg.members;
- if(!ms.length)return `<div class="card narrow center" style="padding:40px 20px"><h2>أضف أفراد الأسرة</h2><p class="mute">لكل فرد صفحته الخاصة ورمزه. أنت ترى المؤشرات والألوان والنقاط فقط.</p><button class="btn" data-a="edit-m" data-id="">${ic('plus')} إضافة فرد</button></div>`;
- return `${new Date().getDay()===5?`<button class="note goal" data-a="tab" data-k="rep">${ic('star')}<span>اليوم الجمعة — التقييم الأسبوعي جاهز في «تقرير الجمعة»</span></button>`:''}<div class="mg">${ms.map(mCard).join('')}<button class="card wadd addcard" data-a="edit-m" data-id=""><span class="addc">${ic('plus')}</span><b>إضافة مشارك</b><small class="mute">ابن أو بنت جديدة — اكتب الاسم ويبدأ التسجيل</small></button></div>
+ if(!ms.length)return `<div class="card narrow center" style="padding:40px 20px"><h2>أضف أفراد الأسرة</h2><p class="mute">لكل فرد صفحته الخاصة وكلمة مروره. أنت ترى المؤشرات والألوان والنقاط فقط.</p><button class="btn" data-a="edit-m" data-id="">${ic('plus')} إضافة فرد</button></div>`;
+ const rq=ms.filter(m=>S.reqs[m.id]);
+ return `${rq.map(m=>`<div class="note">${ic('lock')}<span style="flex:1">${esc(m.name)} يطلب كود الدخول</span><button class="btn" data-a="gencode" data-id="${esc(m.id)}">أنشئ الكود</button></div>`).join('')}${new Date().getDay()===5?`<button class="note goal" data-a="tab" data-k="rep">${ic('star')}<span>اليوم الجمعة — التقييم الأسبوعي جاهز في «تقرير الجمعة»</span></button>`:''}<div class="mg">${ms.map(mCard).join('')}<button class="card wadd addcard" data-a="edit-m" data-id=""><span class="addc">${ic('plus')}</span><b>إضافة مشارك</b><small class="mute">ابن أو بنت جديدة — اكتب الاسم ويبدأ التسجيل</small></button></div>
  ${S.cfg.honor?`<h3 class="sh">لوحة الشرف هذا الأسبوع</h3><div class="card">${honorH()}</div>`:''}`}
 function mCard(m){const t=today(),mo=stats(m,t.slice(0,8)+'01',t),w=stats(m,ds(wkStart(new Date())),t),d=stats(m,t,t);
  return `<article class="card mc"><div class="mh"><span class="av md" style="--mc:${mc(m)}">${ini(m)}</span><div style="flex:1"><h3>${esc(m.name)}<button class="wpen in" data-a="edit-m" data-id="${esc(m.id)}" aria-label="تعديل ${esc(m.name)}">${ic('pencil')}</button></h3><small class="mute">${m.age?esc(m.age)+' سنة':''}${isVac(m,t)?' · في عطلة':''}</small></div><span class="pill ${cls(mo.pct)}">${lbl(mo.pct)}</span></div>
@@ -755,7 +756,7 @@ function mgrRep(){const ws=wkStart(new Date()),we=addD(ws,6);
 function tgl(key,label,sub){return `<label class="lrow" style="cursor:pointer"><span style="flex:1"><b>${label}</b>${sub?`<small class="mute">${sub}</small>`:''}</span><span class="sw"><input type="checkbox" data-cfg="${key}" ${S.cfg[key]?'checked':''}><span></span></span></label>`}
 function mgrSet(){const c=S.cfg,daily=c.tracks.filter(t=>t.on!==false&&!t.days).reduce((s,t)=>s+maxPts(t),0);
  return `<div class="narrow">
- <h3 class="sh">أفراد الأسرة</h3><div class="card">${c.members.map(m=>`<div class="lrow"><span class="av sm" style="--mc:${mc(m)}">${ini(m)}</span><div style="flex:1"><b>${esc(m.name)}</b><small class="mute">${m.email?`<span dir="ltr">${esc(m.email)}</span> · `:'بلا بريد أو رقم · '}${S.reg[m.id]?'مسجّل':'لم يسجّل بعد'}${isVac(m,today())?' · في عطلة':''}</small></div><button class="btn alt" data-a="edit-m" data-id="${esc(m.id)}">تعديل</button></div>`).join('')}<button class="btn wide mt" data-a="edit-m" data-id="">${ic('plus')} إضافة فرد</button></div>
+ <h3 class="sh">أفراد الأسرة</h3><div class="card">${c.members.map(m=>`<div class="lrow"><span class="av sm" style="--mc:${mc(m)}">${ini(m)}</span><div style="flex:1"><b>${esc(m.name)}</b><small class="mute">${loginState(m)}${isVac(m,today())?' · في عطلة':''}</small></div><button class="btn alt" data-a="edit-m" data-id="${esc(m.id)}">تعديل</button></div>`).join('')}<button class="btn wide mt" data-a="edit-m" data-id="">${ic('plus')} إضافة فرد</button></div>
  <h3 class="sh">المسارات والنقاط</h3><div class="card"><p class="mute" style="margin:0 0 6px">المجموع اليومي: <b style="color:var(--ink)">${fmtN(daily)} نقطة</b> · الأسبوعي ${fmtN(daily*7)} · الشهري تقريباً ${fmtN(daily*30)}. تعديل النقاط يطبَّق على حساب كل الأيام.</p>
  ${c.tracks.map(t=>`<div class="lrow"><span class="bi">${ic(t.ic)}</span><div style="flex:1"><b>${esc(t.name)}</b><small class="mute">${t.type==='multi'?'النقاط لكل بند ('+t.subs.length+' بنود)':t.type==='half'?'للكاملة، والنصف بنصفها':'نقاط'}${t.proof==='source'?' · صورة ومصدر':t.proof?' · بصورة':''}${t.days?' · '+t.days.map(x=>['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][x]).join(' و'):''}</small></div><input class="fi num" type="number" min="0" max="50" value="${Number(t.pts)||0}" data-tp="${t.id}" aria-label="نقاط ${esc(t.name)}"><span class="sw"><input type="checkbox" data-ton="${t.id}" ${t.on!==false?'checked':''} aria-label="تفعيل ${esc(t.name)}"><span></span></span>${t.custom?`<button class="ib2" data-a="del-t" data-id="${t.id}" aria-label="حذف ${esc(t.name)}">×</button>`:''}</div>`).join('')}
  <p class="f">مسارات موسمية وإضافية</p><div class="row"><button class="btn alt" data-a="add-p" data-k="juz">جزء قرآن في رمضان</button><button class="btn alt" data-a="add-p" data-k="fast">صيام الاثنين والخميس</button><button class="btn alt" data-a="new-t">${ic('plus')} مسار مخصص</button></div></div>
@@ -771,7 +772,7 @@ function mgrSet(){const c=S.cfg,daily=c.tracks.filter(t=>t.on!==false&&!t.days).
  <h3 class="sh">الخصوصية والعرض</h3><div class="card">${tgl('showProofs','أرى صور الإثبات','القرآن والكتاب والمذاكرة والغرفة والرسالة — بدونها ترى المؤشر فقط')}${tgl('honor','لوحة الشرف الأسبوعية','يرى كل فرد ترتيب إخوته بالنسبة فقط')}
  <div class="lrow"><span style="flex:1"><b>حذف الصور تلقائياً بعد</b><small class="mute">بالأيام — 0 يعني عدم الحذف</small></span><input class="fi num" type="number" min="0" max="365" value="${Number(c.keepDays)||0}" data-cfg="keepDays" aria-label="أيام حفظ الصور"></div></div>
  <h3 class="sh">الأسرة</h3><div class="card"><label class="f" for="nm" style="margin-top:0">اسم التطبيق</label><select id="nm" class="fi" data-cfg="name">${[...new Set([...NAMES,c.name])].map(n=>`<option ${n===c.name?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn alt wide mt" data-a="mpw">${ic('lock')} تغيير كلمة مرور رب الأسرة</button>
- </div><h3 class="sh">الروابط</h3><div class="card"><div class="lrow"><span style="flex:1"><b>رابط الأفراد</b><small class="mute">أرسله لأهلك: يفتح صفحة الأسماء فقط، بلا إعدادات ولا تعديل</small></span><button class="btn" data-a="cpl" data-k="fam">${ic('copy')} نسخ</button></div><div class="lrow"><span style="flex:1"><b>رابط الأدمن</b><small class="mute">لك وحدك — لا ترسله لأحد</small></span><button class="btn alt" data-a="cpl" data-k="adm">${ic('copy')} نسخ</button></div><p class="mute" style="margin:8px 0 0"><small>كل فرد يسجّل بالبريد أو الرقم الذي كتبته له في «تعديل»، ويختار كلمة مرور خاصة به.</small></p>${localNote()}</div></div>`}
+ </div><h3 class="sh">الروابط</h3><div class="card"><div class="lrow"><span style="flex:1"><b>رابط الأفراد</b><small class="mute">أرسله لأهلك: يفتح صفحة الأسماء فقط، بلا إعدادات ولا تعديل</small></span><button class="btn" data-a="cpl" data-k="fam">${ic('copy')} نسخ</button></div><div class="lrow"><span style="flex:1"><b>رابط الأدمن</b><small class="mute">لك وحدك — لا ترسله لأحد</small></span><button class="btn alt" data-a="cpl" data-k="adm">${ic('copy')} نسخ</button></div><p class="mute" style="margin:8px 0 0"><small>أول مرة يضغط الفرد اسمه ويطلب كود الدخول، فيظهر طلبه لك في «المؤشرات». أعطه الكود بنفسك، فيدخل به ويختار كلمة مروره.</small></p>${localNote()}</div></div>`}
 
 /* ---------- sheets ---------- */
 let padPress=null;
@@ -785,30 +786,58 @@ const isEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 const normEmail=s=>String(s??'').trim().toLowerCase();
 const normLogin=s=>{const e=normEmail(s);return isEmail(e)?e:normPhone(s)};
 const authEmail=(login,v)=>{const l=normEmail(login);if(isEmail(l))return l;const d=normPhone(l);return d.length>=7?d+(v?'+'+v:'')+'@usraty.app':''};
-const memAuth=m=>authEmail(m.email,m.v);
 const AERR=e=>{const c=String(e?.code||'');return /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'البريد أو الرقم أو كلمة المرور غير صحيحة':c.includes('email-already-in-use')?'هذا الحساب مسجّل من قبل — اختر «دخول»':c.includes('weak-password')?'كلمة المرور قصيرة — 6 أحرف أو أرقام على الأقل':c.includes('too-many-requests')?'محاولات كثيرة — انتظر قليلاً ثم حاول':c.includes('network')?'تحقق من الاتصال بالإنترنت':c.includes('operation-not-allowed')?'فعّل الدخول بالبريد وكلمة المرور في Firebase':'تعذر الدخول — حاول مرة أخرى'};
-function pickMember(id){const m=(C()?.members||[]).find(z=>z.id===id);if(!m)return;let mode='in';
- const draw=()=>{const up=mode==='up';openSheet(`<div class="pinw"><span class="av" style="--mc:${mc(m)};margin:0 auto 10px">${ini(m)}</span><h2>أهلاً يا ${esc(m.name)}</h2></div>
- <div class="seg"><button data-md="in" aria-pressed="${!up}">دخول</button><button data-md="up" aria-pressed="${up}">أول مرة — تسجيل</button></div>
- <p class="mute" style="margin:0">${up?'اكتب البريد أو رقم الجوال الذي سجّله لك رب الأسرة، واختر كلمة مرور خاصة بك لا يعرفها غيرك.':'اكتب بريدك أو رقم جوالك وكلمة مرورك.'}</p>
- <form id="af"><label class="f" for="a-id">البريد أو رقم الجوال</label><input id="a-id" class="fi" type="text" inputmode="email" autocapitalize="off" spellcheck="false" dir="ltr" autocomplete="username" maxlength="80" placeholder="name@gmail.com أو 05xxxxxxxx">
- <label class="f" for="a-pw">كلمة المرور</label><input id="a-pw" class="fi" type="password" dir="ltr" autocomplete="${up?'new-password':'current-password'}" maxlength="64">
- ${up?'<label class="f" for="a-pw2">أعد كتابة كلمة المرور</label><input id="a-pw2" class="fi" type="password" dir="ltr" autocomplete="new-password" maxlength="64">':''}
- <p id="aerr" class="err" role="alert"></p><button class="btn wide" type="submit" id="a-go">${up?'سجّل وادخل':'دخول'}</button></form>
- ${up?'':'<button class="btn alt wide mt" id="a-fg">نسيت كلمة المرور</button>'}<button class="btn alt wide mt" data-close>إلغاء</button>`);
-  $('#shc').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const v=$('#a-id').value;mode=b.dataset.md;draw();$('#a-id').value=v});
-  $('#a-fg')&&($('#a-fg').onclick=()=>{const v=normEmail($('#a-id').value);if(isEmail(v)){AUTH.sendPasswordResetEmail(v).then(()=>toast('أُرسل رابط تغيير كلمة المرور إلى بريدك')).catch(()=>{$('#aerr').textContent='تعذر الإرسال — تأكد من البريد'})}else $('#aerr').textContent='من يدخل بالبريد يكتبه أعلاه ثم يضغط هنا. ومن يدخل برقم الجوال يطلب من رب الأسرة «إعادة تعيين الدخول».'});
-  $('#af').onsubmit=async e=>{e.preventDefault();const er=$('#aerr'),pw=$('#a-pw').value,em=authEmail($('#a-id').value,m.v),btn=$('#a-go'),lbl=btn.textContent;
-   if(!em){er.textContent='اكتب بريداً صحيحاً أو رقم جوال';return}if(pw.length<6){er.textContent='كلمة المرور 6 أحرف أو أرقام على الأقل';return}
-   if(mode==='up'&&pw!==$('#a-pw2').value){er.textContent='كلمتا المرور غير متطابقتين';return}
-   btn.disabled=true;btn.textContent='لحظة…';er.textContent='';
-   try{if(mode==='up'){PENDING=m.id;const cr=await AUTH.createUserWithEmailAndPassword(em,pw);
-     try{await DB.doc('users/'+cr.user.uid).set({m:m.id,at:Date.now()})}
-     catch(x){console.error(x);try{await cr.user.delete()}catch(y){}PENDING=null;try{await AUTH.signOut()}catch(y){}er.textContent='هذا البريد أو الرقم لا يطابق المسجّل باسم '+m.name+' عند رب الأسرة';btn.disabled=false;btn.textContent=lbl;return}
-     PENDING=null;closeSheet();await onUser(cr.user)}
-    else{await AUTH.signInWithEmailAndPassword(em,pw);closeSheet()}}
-   catch(x){PENDING=null;console.error(x);er.textContent=AERR(x);btn.disabled=false;btn.textContent=lbl}}};
- draw();setTimeout(()=>$('#a-id')?.focus(),250)}
+const memEmail=m=>Number(m.v)?String(m.id).toLowerCase()+'.'+Number(m.v)+'@usraty.app':'';
+function pickMember(id){const m=(C()?.members||[]).find(z=>z.id===id);if(!m)return;let mode=Number(m.v)?'in':'first';
+ const draw=()=>{const f=mode==='first';openSheet(`<div class="pinw"><span class="av" style="--mc:${mc(m)};margin:0 auto 10px">${ini(m)}</span><h2>أهلاً يا ${esc(m.name)}</h2></div>
+ <div class="seg"><button data-md="in" aria-pressed="${!f}">دخول</button><button data-md="first" aria-pressed="${f}">أول مرة — عندي كود</button></div>
+ ${f?`<p class="mute" style="margin:0 0 10px">١) اضغط «اطلب الكود» فيصل طلبك إلى رب الأسرة.<br>٢) اكتب الكود الذي يعطيك إياه، ثم اختر كلمة مرور خاصة بك لا يعرفها غيرك.</p><button class="btn alt wide" id="a-rq" type="button">اطلب الكود من رب الأسرة</button>`:''}
+ <form id="af"><input type="text" autocomplete="username" value="${esc(m.name)}" hidden aria-hidden="true">
+ ${f?`<label class="f" for="a-cd">كود الدخول (6 أرقام)</label><input id="a-cd" class="fi lgi" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr">
+ <label class="f" for="a-pw">كلمة مرور جديدة (6 أحرف أو أرقام على الأقل)</label><input id="a-pw" class="fi" type="password" dir="ltr" autocomplete="new-password" maxlength="64">
+ <label class="f" for="a-pw2">أعد كتابة كلمة المرور</label><input id="a-pw2" class="fi" type="password" dir="ltr" autocomplete="new-password" maxlength="64">`
+ :`<label class="f" for="a-pw">كلمة المرور</label><input id="a-pw" class="fi lgi" type="password" dir="ltr" autocomplete="current-password" maxlength="64">`}
+ <p id="aerr" class="err" role="alert"></p><button class="btn wide" type="submit" id="a-go">${f?'تأكيد الكود والدخول':'دخول'}</button></form>
+ ${f?'':'<p class="mute" style="margin:10px 0 0"><small>نسيت كلمة المرور؟ ادخل من «أول مرة — عندي كود» واطلب كوداً جديداً من رب الأسرة.</small></p>'}<button class="btn alt wide mt" data-close>إلغاء</button>`);
+  $('#shc').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{mode=b.dataset.md;draw()});
+  $('#a-rq')&&($('#a-rq').onclick=e=>{const b=e.currentTarget;b.disabled=true;DB.doc('requests/'+m.id).set({m:m.id,at:Date.now()}).then(()=>{b.textContent='وصل طلبك إلى رب الأسرة ✓';toast('انتظر الكود من رب الأسرة ثم اكتبه هنا')}).catch(x=>{console.error(x);b.disabled=false;toast('تعذر إرسال الطلب — تحقق من الاتصال')})});
+  $('#af').onsubmit=async e=>{e.preventDefault();const er=$('#aerr'),pw=$('#a-pw').value,btn=$('#a-go'),lbl=btn.textContent,cur=(C()?.members||[]).find(z=>z.id===m.id)||m,em=memEmail(cur);er.textContent='';
+   if(mode==='first'){const code=normD($('#a-cd').value);
+    if(code.length!==6){er.textContent='اكتب الكود المكوّن من 6 أرقام';return}
+    if(pw.length<6){er.textContent='كلمة المرور 6 أحرف أو أرقام على الأقل';return}
+    if(pw!==$('#a-pw2').value){er.textContent='كلمتا المرور غير متطابقتين';return}
+    if(!em){er.textContent='لم يُنشئ رب الأسرة كودك بعد — اطلبه منه أولاً';return}
+    btn.disabled=true;btn.textContent='لحظة…';PENDING=m.id;let u=null;
+    try{u=(await AUTH.signInWithEmailAndPassword(em,code)).user}catch(x){PENDING=null;console.error(x);er.textContent=/too-many/.test(String(x.code))?AERR(x):'الكود غير صحيح — تأكد منه أو اطلب كوداً جديداً';btn.disabled=false;btn.textContent=lbl;return}
+    try{await finishPw(u,m.id,pw)}catch(x){console.error(x)}
+    PENDING=null;closeSheet();await onUser(u);toast('حُفظت كلمة مرورك — ادخل بها في المرة القادمة');return}
+   if(!pw){er.textContent='اكتب كلمة المرور';return}
+   if(!em){er.textContent='لم تسجّل بعد — ادخل من «أول مرة — عندي كود»';return}
+   btn.disabled=true;btn.textContent='لحظة…';
+   try{await AUTH.signInWithEmailAndPassword(em,pw);closeSheet()}catch(x){console.error(x);er.textContent=/invalid|wrong|not-found/.test(String(x.code))?'كلمة المرور غير صحيحة':AERR(x);btn.disabled=false;btn.textContent=lbl}}};
+ draw();setTimeout(()=>($('#a-cd')||$('#a-pw'))?.focus(),250)}
+async function finishPw(u,mid,pw){await u.updatePassword(pw);await DB.doc('users/'+u.uid).set({m:mid,tmp:false,at:Date.now()});try{await DB.doc('codes/'+mid).delete()}catch(e){}}
+function forcePw(){const u=AUTH.currentUser,mid=S.who;if(!u||!mid||mid==='mgr')return;
+ openSheet(`<div class="pinw"><h2>اختر كلمة مرورك</h2><p class="mute">دخلت بالكود. اختر الآن كلمة مرور خاصة بك لتدخل بها كل مرة.</p></div>
+ <form id="fp"><input type="text" autocomplete="username" value="${esc(member(mid)?.name||'')}" hidden aria-hidden="true"><label class="f" for="f-pw">كلمة مرور جديدة (6 أحرف أو أرقام على الأقل)</label><input id="f-pw" class="fi" type="password" dir="ltr" autocomplete="new-password"><label class="f" for="f-pw2">أعد كتابة كلمة المرور</label><input id="f-pw2" class="fi" type="password" dir="ltr" autocomplete="new-password"><p id="ferr" class="err" role="alert"></p><button class="btn wide" type="submit">حفظ كلمة المرور</button></form>`);
+ $('#fp').onsubmit=async e=>{e.preventDefault();const pw=$('#f-pw').value,er=$('#ferr');if(pw.length<6){er.textContent='كلمة المرور 6 أحرف أو أرقام على الأقل';return}if(pw!==$('#f-pw2').value){er.textContent='كلمتا المرور غير متطابقتين';return}
+  try{await finishPw(u,mid,pw);closeSheet();toast('حُفظت كلمة مرورك')}catch(x){console.error(x);er.textContent='تعذر الحفظ — حاول مرة أخرى'}}}
+/* admin: create a one-time code for a member */
+let SEC=null;const secAuth=()=>{if(!SEC)SEC=firebase.initializeApp(window.FB_CONFIG,'sec');return SEC.auth()};
+const genBusy=new Set();
+async function genCode(id){const c=S.cfg,x=c?.members.find(z=>z.id===id);if(!x||genBusy.has(id))return;genBusy.add(id);
+ try{const a=new Uint32Array(1);crypto.getRandomValues(a);const code=String(100000+a[0]%900000),v=(Number(x.v)||0)+1,em=String(x.id).toLowerCase()+'.'+v+'@usraty.app';
+  toast('جارٍ إنشاء الكود…');let uid;
+  try{const sa=secAuth();uid=(await sa.createUserWithEmailAndPassword(em,code)).user.uid;try{await sa.signOut()}catch(e){}}catch(e){console.error(e);toast('تعذر إنشاء الكود — '+AERR(e));return}
+  try{const s=await DB.collection('users').where('m','==',x.id).get();await Promise.all(s.docs.map(d=>d.ref.delete()))}catch(e){console.error(e)}
+  await DB.doc('users/'+uid).set({m:x.id,tmp:true,at:Date.now()});
+  x.v=v;saveCfg();const ko={m:x.id,code,at:Date.now()};S.codes[x.id]=ko;S.reg[x.id]={m:x.id,tmp:true};await Store.set('codes/'+x.id,ko);Store.del('requests/'+x.id);showCode(x.id)}
+ finally{genBusy.delete(id)}}
+function showCode(id){const m=member(id),k=S.codes[id];if(!m||!k)return;const code=String(k.code);
+ const msg=`السلام عليكم ${m.name}،\nكود دخولك في «${S.cfg.name}» هو: ${code}\nافتح الرابط، واضغط على اسمك، ثم «أول مرة — عندي كود»، واكتب الكود، واختر كلمة مرورك.\n${FAM_URL}`;
+ openSheet(`<h2>كود دخول ${esc(m.name)}</h2><p class="mute">أعطه هذا الكود بنفسك. يستخدمه مرة واحدة ثم يختار كلمة مروره، فيُلغى الكود.</p><div class="code" style="font-size:44px;letter-spacing:8px;padding-left:8px">${esc(code)}</div><button class="btn wide" id="cd-c">${ic('copy')} نسخ رسالة الواتساب</button><button class="btn alt wide mt" data-close>تم</button>`);
+ $('#cd-c').onclick=()=>navigator.clipboard.writeText(msg).then(()=>toast('نُسخت الرسالة — أرسلها له')).catch(()=>toast('الكود: '+code))}
+const loginState=m=>{const r=S.reg[m.id];return !r?'لم يسجّل بعد':r.tmp?(S.codes[m.id]?'أُنشئ له كود — لم يدخل بعد':'بانتظار اختيار كلمة المرور'):'مسجّل ويدخل بكلمة مروره'};
 function adminLogin(){openSheet(`<div class="pinw"><span class="av lgm" style="margin:0 auto 10px">${ic('lock')}</span><h2>دخول رب الأسرة</h2></div>
  <form id="mf"><label class="f" for="m-id">البريد الإلكتروني</label><input id="m-id" class="fi" type="email" dir="ltr" autocapitalize="off" autocomplete="username"><label class="f" for="m-pw">كلمة المرور</label><input id="m-pw" class="fi" type="password" dir="ltr" autocomplete="current-password"><p id="merr" class="err" role="alert"></p><button class="btn wide" type="submit">دخول</button></form>
  <button class="btn alt wide mt" id="m-fg">نسيت كلمة المرور</button><button class="btn alt wide mt" data-close>إلغاء</button>`);
@@ -886,32 +915,24 @@ function editM(id){const c=S.cfg,orig=id?member(id):null;if(id&&!orig)return;
  openSheet(`<h2>${id?'تعديل فرد':'إضافة فرد'}</h2>
  <label class="f" for="em-n">الاسم</label><input id="em-n" class="fi" maxlength="24">
  <div class="two"><div><label class="f" for="em-a">العمر</label><input id="em-a" class="fi" type="number" min="3" max="60"></div></div>
- <label class="f" for="em-p">البريد أو رقم الجوال (للدخول)</label><input id="em-p" class="fi" type="text" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="name@gmail.com أو 05xxxxxxxx" dir="ltr">
- <small class="mute">يكتبه الفرد عند أول دخول ويختار كلمة مرور خاصة به. بدونه لا يستطيع التسجيل.</small>
- ${id?`<p class="f">حالة الدخول</p><div class="lrow" style="padding:0"><span style="flex:1">${S.reg[m.id]?'مسجّل ويدخل بكلمة مروره':'لم يسجّل بعد'}</span>${S.reg[m.id]?'<button class="btn alt" id="em-r">إعادة تعيين الدخول</button>':''}</div>`:''}
+ ${id?`<p class="f">الدخول</p><div class="lrow" style="padding:0"><span style="flex:1">${loginState(m)}</span>${S.codes[m.id]&&S.reg[m.id]?.tmp?'<button class="btn alt" id="em-k">عرض الكود</button>':''}</div><button class="btn alt wide mt" id="em-g">${S.reg[m.id]?'كود جديد (إعادة تعيين كلمة المرور)':'إنشاء كود دخول'}</button><small class="mute">يعطيه الكود فيدخل به مرة واحدة ويختار كلمة مروره. الكود الجديد يلغي كلمة المرور القديمة.</small>`:''}
  <p class="f">اللون</p><div class="sws">${COLORS.map(x=>`<button class="swc" data-c="${x}" style="--mc:${x}" aria-label="لون ${x}"></button>`).join('')}</div>
  <p class="f">المسارات المفعّلة لهذا الفرد (حسب عمره)</p><div class="tgl">${c.tracks.map(t=>`<label class="opt"><input type="checkbox" data-off="${t.id}" ${m.off.includes(t.id)?'':'checked'}><span>${esc(t.name)}</span></label>`).join('')}</div>
  ${id?`<p class="f">وضع العطلة / السفر</p><button class="btn alt wide" id="em-v"></button><small class="mute">إيقاف مؤقت لا يكسر السلسلة ولا يخفض المؤشر.</small>
  <p class="f">رابط التطبيق</p><button class="btn alt wide" id="em-l">${ic('copy')} نسخ رابط الأفراد لإرساله</button>`:''}
  <div class="row mt"><button class="btn" id="em-s">حفظ</button>${id?'<button class="btn warn" id="em-d">حذف الفرد</button>':'<button class="btn alt" data-close>إلغاء</button>'}</div>`);
- $('#em-n').value=m.name;$('#em-a').value=m.age||'';$('#em-p').value=m.email||'';
- $('#em-r')&&($('#em-r').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط للتأكيد';return}
-  const em=normEmail(orig.email);if(isEmail(em)){AUTH.sendPasswordResetEmail(em).then(()=>toast('أُرسل له رابط تغيير كلمة المرور على بريده')).catch(()=>toast('تعذر الإرسال'));b.remove();return}
-  try{const s=await DB.collection('users').where('m','==',m.id).get();await Promise.all(s.docs.map(d=>d.ref.delete()))}catch(err){console.error(err)}
-  const x=c.members.find(z=>z.id===m.id);if(x){x.v=(Number(x.v)||0)+1;m.v=x.v;saveCfg();if(memAuth(x))Store.set('logins/'+x.id,{email:memAuth(x)})}
-  b.closest('.lrow').firstElementChild.textContent='أُعيد التعيين — يسجّل من جديد برقمه ويختار كلمة مرور جديدة';b.remove();toast('أُعيد تعيين الدخول')});
+ $('#em-n').value=m.name;$('#em-a').value=m.age||'';
+ $('#em-k')&&($('#em-k').onclick=()=>showCode(m.id));
+ $('#em-g')&&($('#em-g').onclick=e=>{const b=e.currentTarget;if(S.reg[m.id]&&!S.reg[m.id].tmp&&!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط للتأكيد — ستُلغى كلمة مروره الحالية';return}closeSheet();genCode(m.id)});
  const sw=()=>document.querySelectorAll('.swc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===m.color));sw();
  document.querySelectorAll('.swc').forEach(b=>b.onclick=()=>{m.color=b.dataset.c;sw()});
  const vt=()=>{const b=$('#em-v');if(b)b.textContent=isVac(m,today())?'إنهاء العطلة':'بدء عطلة من اليوم'};vt();
  $('#em-v')&&($('#em-v').onclick=()=>{const t=today();if(isVac(m,t)){const r=m.vac.find(r=>t>=r.f&&(!r.t||t<=r.t));if(r.f===t)m.vac.splice(m.vac.indexOf(r),1);else r.t=ds(addD(new Date(),-1))}else m.vac.push({f:t,t:null});vt();toast('اضغط «حفظ» لتثبيت التغيير')});
  $('#em-l')&&($('#em-l').onclick=()=>{const u=FAM_URL;navigator.clipboard.writeText(u).then(()=>toast('نُسخ رابط الأفراد — أرسله له')).catch(()=>toast(u))});
- $('#em-s').onclick=()=>{const n=$('#em-n').value.trim(),p=normLogin($('#em-p').value);if(!n){toast('اكتب الاسم');return}
-  if(p&&!authEmail(p,0)){toast('اكتب بريداً صحيحاً أو رقم جوال');return}
-  if(p&&c.members.some(z=>z.id!==m.id&&normLogin(z.email)===p)){toast('هذا البريد أو الرقم مسجّل لفرد آخر');return}
-  m.name=n;m.age=$('#em-a').value.trim();m.email=p;m.off=[...document.querySelectorAll('[data-off]')].filter(x=>!x.checked).map(x=>x.dataset.off);
-  if(orig)c.members[c.members.indexOf(orig)]=m;else c.members.push(m);saveCfg();closeSheet();toast(orig?'حُفظت التعديلات':'أُضيف '+n);
-  if(memAuth(m))Store.set('logins/'+m.id,{email:memAuth(m)});else Store.del('logins/'+m.id)};
- $('#em-d')&&($('#em-d').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}c.members=c.members.filter(x=>x.id!==m.id);Store.del('logins/'+m.id);saveCfg();closeSheet();toast('حُذف الفرد')})}
+ $('#em-s').onclick=()=>{const n=$('#em-n').value.trim();if(!n){toast('اكتب الاسم');return}
+  m.name=n;m.age=$('#em-a').value.trim();m.off=[...document.querySelectorAll('[data-off]')].filter(x=>!x.checked).map(x=>x.dataset.off);
+  if(orig)c.members[c.members.indexOf(orig)]=m;else c.members.push(m);saveCfg();closeSheet();toast(orig?'حُفظت التعديلات':'أُضيف '+n);};
+ $('#em-d')&&($('#em-d').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغط مرة أخرى للتأكيد';return}c.members=c.members.filter(x=>x.id!==m.id);Store.del('codes/'+m.id);Store.del('requests/'+m.id);saveCfg();closeSheet();toast('حُذف الفرد')})}
 function newTrack(){openSheet(`<h2>مسار مخصص</h2><label class="f" for="nt-n">اسم المسار</label><input id="nt-n" class="fi" maxlength="40" placeholder="مثال: حفظ آية">
  <div class="two"><div><label class="f" for="nt-p">النقاط</label><input id="nt-p" class="fi" type="number" value="1" min="1" max="20"></div><div><label class="f" for="nt-r">الإثبات</label><select id="nt-r" class="fi"><option value="">بدون</option><option value="photo">صورة</option><option value="source">صورة ومصدر</option></select></div></div>
  <label class="f" for="nt-d">الأيام</label><select id="nt-d" class="fi"><option value="">كل يوم</option><option value="14">الاثنين والخميس</option><option value="5">الجمعة</option></select>
@@ -935,6 +956,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='adhkar')openSheet(`<h2 style="text-align:center">أذكار الصباح والمساء</h2><img src="adhkar.jpg" alt="أذكار الصباح والمساء" class="adk"><button class="btn alt wide mt" data-close>إغلاق</button>`)
  else if(a==='pray')praySheet(x.t,x.s,b.textContent.trim())
  else if(a==='sub'){const log=S.logs[S.who+'_'+today()],cur={...(log?.v?.[x.t]||{})};cur[x.s]=!cur[x.s];if(!cur[x.s])delete cur[x.s];else toast('تقبّل الله! +'+fmtN(track(x.t).pts));setVal(x.t,Object.keys(cur).length?cur:null)}
+ else if(a==='gencode'){genCode(x.id)}
  else if(a==='mpw'){const em=AUTH?.currentUser?.email;if(em)AUTH.sendPasswordResetEmail(em).then(()=>toast('أُرسل رابط تغيير كلمة المرور إلى '+em)).catch(()=>toast('تعذر الإرسال'))}
  else if(a==='mper'){S.mper=x.k;render()}
  else if(a==='qlvl'){const m=member(S.who),d=today(),k=m.id+'_'+d;if(S.quiz[k])return;const l=Number(x.l),kid=isKid(m);const o={id:k,m:m.id,d,l,kd:kid,qi:qPick(m,d,l,kid),c:null,ok:false,amt:0,tries:0,at:Date.now()};S.quiz[k]=o;GAME=null;Store.set('quiz/'+k,o);render()}
@@ -982,13 +1004,13 @@ function subAll(isM){
  Store.coll('quiz',l=>{S.quiz=byId(l);schedule()},ds(addD(new Date(),-110)));
  Store.coll('rewards',l=>{S.rewards=byId(l);schedule()});
  Store.coll('goals',l=>{S.goals=byId(l);schedule()});
- if(isM)Store.coll('users',l=>{S.reg=byId(l,'m');schedule()})}
-async function onUser(u){Store.stop();S.cfg=null;S.logs={};S.quiz={};S.rewards={};S.goals={};S.reg={};S.who=null;
+ if(isM){Store.coll('users',l=>{S.reg=byId(l,'m');schedule()});Store.coll('requests',l=>{S.reqs=byId(l,'m');schedule()});Store.coll('codes',l=>{S.codes=byId(l,'m');schedule()})}}
+async function onUser(u){Store.stop();S.cfg=null;S.logs={};S.quiz={};S.rewards={};S.goals={};S.reg={};S.reqs={};S.codes={};S.who=null;
  if(!u){S.authed=true;render();return}
- let who=null;try{const s=await DB.doc('users/'+u.uid).get();if(s.exists)who=s.data().m}catch(e){console.error(e)}
+ let who=null,tmp=false;try{const s=await DB.doc('users/'+u.uid).get();if(s.exists){who=s.data().m;tmp=!!s.data().tmp}}catch(e){console.error(e)}
  if(!who){try{const s=await DB.doc('family/config').get();if(s.exists&&s.data().adminUid===u.uid)who='mgr'}catch(e){}}
  if(!who){S.authed=true;await AUTH.signOut();toast('هذا الحساب غير مرتبط بأحد أفراد الأسرة');return}
- S.authed=true;subAll(who==='mgr');login(who)}
+ S.authed=true;subAll(who==='mgr');login(who);if(tmp&&!PENDING)setTimeout(forcePw,300)}
 function boot(){render();const cf=window.FB_CONFIG;
  if(!window.firebase||!cf||!cf.apiKey||/PASTE/.test(cf.apiKey)){S.err=window.firebase?'لم تُضف إعدادات Firebase بعد في ملف config.js':'تعذر تحميل مكتبة Firebase — تحقق من الاتصال ثم افتح الصفحة من جديد.';render();return}
  firebase.initializeApp(cf);AUTH=firebase.auth();DB=firebase.firestore();S.mode='db';Store.init(DB);
