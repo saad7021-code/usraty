@@ -231,6 +231,10 @@ h1,h2,h3{color:#5d4a30}
 .steps{margin:0;padding-inline-start:22px;display:grid;gap:8px}.steps li{padding-inline-start:4px}.steps li::marker{color:#a0784a;font-weight:700}
 .fsr{display:grid;gap:8px}.fsrow{display:grid;grid-template-columns:24px minmax(0,1fr) 86px 40px;gap:8px;align-items:center}.fsn{color:#a0784a;font-weight:700;text-align:center}.fsa{text-align:center}
 .sug .row .btn{flex:1 1 90px}
+.actbtn{width:100%;display:flex;align-items:center;gap:12px;text-align:start;margin:0 0 14px;padding:14px 16px;border-radius:18px;border:1.5px solid var(--acc);background:linear-gradient(135deg,#eef4e6,#f7eedb);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(120,100,60,.1)}
+.actbtn b{display:block;font-size:17px;color:#5d4a30}.actbtn small{color:var(--mute)}
+.actic{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:#fff}.actic svg{width:24px;height:24px}.actic.big{width:56px;height:56px;margin:0 auto 10px}.actic.big svg{width:30px;height:30px}
+.sign{margin:18px 0 0;text-align:left;font:600 15px "Reem Kufi",sans-serif;color:#a0784a}
 </style>
 <main id="app"><div class="center"><p class="mute">جارٍ تحميل صفحة الأسرة…</p></div></main>
 
@@ -306,6 +310,7 @@ copy:'M8 8h12v12H8zM4 16V4h12',
 lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
 plus:'M12 5v14M5 12h14',
 flame:'M12 21c-4 0-6.5-2.7-6.5-6.2 0-3.7 3-5.6 3.8-9.3 2.4 1.6 3.7 3.6 3.7 6 1-.6 1.6-1.7 1.8-3 1.8 1.6 3.7 3.8 3.7 6.6 0 3.4-2.5 5.9-6.5 5.9z',
+info:'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 11v5.5M12 7.6v.2',
 hourglass:'M7 3h10M7 21h10M8 3c0 4.5 8 5 8 9s-8 4.5-8 9M16 3c0 4.5-8 5-8 9s8 4.5 8 9',
 music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
 mute:'M4 9h4l5-4v14l-5-4H4zM17 9.5l4 5M21 9.5l-4 5',
@@ -756,9 +761,9 @@ function memLog(m){const t=today(),now=new Date(),pym=ds(new Date(now.getFullYea
 function mgrV(){const tabs=[['ov','المؤشرات'],['wal','المحافظ']];if(mtnOn())tabs.push(['mtn','الجبل']);tabs.push(['rep','تقرير الجمعة'],['set','الإعدادات']);if(!tabs.some(t=>t[0]===S.tab))S.tab='ov';
  return `${tabsH(tabs)}${S.tab==='rep'?mgrRep():S.tab==='set'?mgrSet():S.tab==='wal'?mgrWal():S.tab==='mtn'?`<div class="narrow">${mtnV()}</div>`:mgrOv()}`}
 function mgrOv(){const ms=S.cfg.members;
- if(!ms.length)return `<div class="card narrow center" style="padding:40px 20px"><h2>أضف أفراد الأسرة</h2><p class="mute">لكل فرد صفحته الخاصة وكلمة مروره. أنت ترى المؤشرات والألوان والنقاط فقط.</p><button class="btn" data-a="edit-m" data-id="">${ic('plus')} إضافة فرد</button></div>${guideH()}`;
+ if(!ms.length)return `${actBtn()}<div class="card narrow center" style="padding:40px 20px"><h2>أضف أفراد الأسرة</h2><p class="mute">لكل فرد صفحته الخاصة وكلمة مروره. أنت ترى المؤشرات والألوان والنقاط فقط.</p><button class="btn" data-a="edit-m" data-id="">${ic('plus')} إضافة فرد</button></div>${guideH()}`;
  const rq=ms.filter(m=>S.reqs[m.id]);
- return `${rq.map(m=>`<div class="note">${ic('lock')}<span style="flex:1">${esc(m.name)} يطلب كود الدخول</span><button class="btn" data-a="gencode" data-id="${esc(m.id)}">أنشئ الكود</button></div>`).join('')}${new Date().getDay()===5?`<button class="note goal" data-a="tab" data-k="rep">${ic('star')}<span>اليوم الجمعة — التقييم الأسبوعي جاهز في «تقرير الجمعة»</span></button>`:''}<div class="mg">${ms.map(mCard).join('')}<button class="card wadd addcard" data-a="edit-m" data-id=""><span class="addc">${ic('plus')}</span><b>إضافة مشارك</b><small class="mute">ابن أو بنت جديدة — اكتب الاسم ويبدأ التسجيل</small></button></div>
+ return `${actBtn()}${rq.map(m=>`<div class="note">${ic('lock')}<span style="flex:1">${esc(m.name)} يطلب كود الدخول</span><button class="btn" data-a="gencode" data-id="${esc(m.id)}">أنشئ الكود</button></div>`).join('')}${new Date().getDay()===5?`<button class="note goal" data-a="tab" data-k="rep">${ic('star')}<span>اليوم الجمعة — التقييم الأسبوعي جاهز في «تقرير الجمعة»</span></button>`:''}<div class="mg">${ms.map(mCard).join('')}<button class="card wadd addcard" data-a="edit-m" data-id=""><span class="addc">${ic('plus')}</span><b>إضافة مشارك</b><small class="mute">ابن أو بنت جديدة — اكتب الاسم ويبدأ التسجيل</small></button></div>
  ${S.cfg.honor?`<h3 class="sh">لوحة الشرف هذا الأسبوع</h3><div class="card">${honorH()}</div>`:''}${guideH()}`}
 function mCard(m){const t=today(),mo=stats(m,t.slice(0,8)+'01',t),w=stats(m,ds(wkStart(new Date())),t),d=stats(m,t,t);
  return `<article class="card mc"><div class="mh"><span class="av md" style="--mc:${mc(m)}">${ini(m)}</span><div style="flex:1"><h3>${esc(m.name)}<button class="wpen in" data-a="edit-m" data-id="${esc(m.id)}" aria-label="تعديل ${esc(m.name)}">${ic('pencil')}</button></h3><small class="mute">${m.age?esc(m.age)+' سنة':''}${isVac(m,t)?' · في عطلة':''}</small></div><span class="pill ${cls(mo.pct)}">${lbl(mo.pct)}</span></div>
@@ -1000,6 +1005,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='fs-del'){S.rows.splice(Number(x.i),1);if(!S.rows.length)S.rows.push({n:'',a:''});render()}
  else if(a==='fs-save')famSave(b)
  else if(a==='links')showLinks(false)
+ else if(a==='actguide')actGuide()
  else if(a==='mlogin')adminLogin()
  else if(a==='sub'){if(x.t==='adhkar'){const w=winState(x.s);if(w&&w.st!=='open'){toast(w.st==='soon'?'لم يبدأ وقتها بعد':'انتهى وقت هذه الأذكار');return}}const log=S.logs[S.who+'_'+today()],cur={...(log?.v?.[x.t]||{})};cur[x.s]=!cur[x.s];if(!cur[x.s])delete cur[x.s];else toast('تقبّل الله! +'+fmtN(track(x.t).pts));setVal(x.t,Object.keys(cur).length?cur:null)}
  else if(a==='gencode'){genCode(x.id)}
@@ -1086,9 +1092,13 @@ function showLinks(first){const msg=`السلام عليكم، هذا رابط �
  <p class="f">رابط لوحتك أنت — احفظه عندك</p><div class="lnk" dir="ltr">${esc(ADM_URL)}</div><button class="btn alt wide mt" data-a="cpy" data-v="${esc(ADM_URL)}" data-m="نُسخ رابط لوحتك">${ic('copy')} نسخ رابط لوحتي</button></div>
  <button class="btn alt wide mt" data-close>تم</button>`);
  $('#lk-go')&&($('#lk-go').onclick=e=>{e.currentTarget.remove();$('#lk-box').hidden=false})}
+const actBtn=()=>`<button class="actbtn" data-a="actguide"><span class="actic">${ic('info')}</span><span><b>طريقة تفعيل أفراد الأسرة</b><small>اضغط لتعرف خطوات تفعيل دخول أسرتك</small></span></button>`;
+function actGuide(){openSheet(`<div class="pinw"><span class="actic big">${ic('info')}</span><h2>طريقة تفعيل أفراد الأسرة</h2></div>
+ <ol class="steps"><li><b>أضف أفراد أسرتك</b> من «إضافة مشارك»: الاسم والعمر.</li><li><b>أرسل لهم «رابط الأفراد»</b> من أسفل صفحة المؤشرات.</li><li><b>كل فرد يطلب الكود:</b> يدخل على اسمه ويضغط «اطلب الكود من رب الأسرة».</li><li><b>أنشئ الكود وأرسله:</b> اضغط «المؤشرات» فيظهر لك طلبه، اضغط «أنشئ الكود» وانسخه وأرسله له.</li><li><b>يدخل الفرد بالكود</b> ويضع كلمة مروره الخاصة، ويدخل بها كل مرة بعدها.</li></ol>
+ <p class="mute" style="margin:10px 0 0"><small>من عمره أقل من 12 سنة لا يحتاج كوداً: يضغط اسمه ويختار عمره.</small></p>
+ <p class="sign">دعواتكم لأخوكم أبو خالد</p><button class="btn alt wide mt" data-close>فهمت</button>`)}
 function guideH(){const sm=`السلام عليكم أستاذ سعد، عندي اقتراح لبرنامج «أسرتي»: `;return `
  <h3 class="sh">رابط الأفراد</h3><div class="card"><p class="mute" style="margin:0 0 8px">أرسل هذا الرابط لأفراد أسرتك:</p><div class="lnk" dir="ltr">${esc(FAM_URL)}</div><div class="row mt"><button class="btn" data-a="cpy" data-v="${esc(FAM_URL)}" data-m="نُسخ رابط الأفراد">${ic('copy')} نسخ رابط الأفراد</button><button class="btn alt" data-a="links">كل الروابط</button></div></div>
- <h3 class="sh">طريقة تسجيل الأفراد</h3><div class="card"><ol class="steps"><li>أرسل رابط الأفراد لأسرتك.</li><li>يدخل كل فرد على اسمه ويضغط «اطلب الكود من رب الأسرة».</li><li>يصلك الطلب في المؤشرات، اضغط «أنشئ الكود».</li><li>انسخ الكود وأرسله للشخص نفسه.</li><li>يدخل بالكود ويضع كلمة مروره، وهكذا لكل فرد.</li></ol><p class="mute" style="margin:6px 0 0"><small>من عمره أقل من 12 سنة لا يحتاج كوداً: يضغط اسمه ويختار عمره.</small></p></div>
  <h3 class="sh">مقترحات لصاحب البرنامج</h3><div class="card sug"><p style="margin:0 0 4px">رأيك يهمنا — تواصل مع مؤسس برنامج «أسرتي» <b>${OWNER.name}</b> باقتراحك أو ملاحظتك.</p>
  <div class="kv"><span>الجوال</span><b dir="ltr">${OWNER.phone}</b></div><div class="kv"><span>البريد</span><b dir="ltr">${OWNER.email}</b></div>
  <div class="row mt"><a class="btn" style="text-decoration:none" href="https://wa.me/${OWNER.intl}?text=${encodeURIComponent(sm)}" target="_blank" rel="noopener">واتساب</a><a class="btn alt" style="text-decoration:none" href="tel:+${OWNER.intl}">اتصال</a><a class="btn alt" style="text-decoration:none" href="mailto:${OWNER.email}?subject=${encodeURIComponent('اقتراح لبرنامج أسرتي')}">بريد</a></div>
