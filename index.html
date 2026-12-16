@@ -1078,7 +1078,7 @@ async function famSave(b){const u=AUTH.currentUser,er=$('#fserr');if(!u||!er)ret
  b.disabled=true;b.textContent='جارٍ الحفظ…';
  try{await DB.doc(BASE+'family/config').set(Store.enc('family/config',cfg));await DB.doc(BASE+'public/roster').set(JSON.parse(JSON.stringify({name:cfg.name,music:null,members:cfg.members.map(m=>({id:m.id,name:m.name,color:m.color,v:0}))})))}
  catch(x){console.error(x);er.textContent='تعذر الحفظ — تأكد من نشر قواعد Firestore الجديدة';b.disabled=false;b.textContent='حفظ أسرتي';return}
- S.kidSync=rows.some(r=>{const n=parseInt(r.a,10);return n>0&&n<12});S.who=null;await onUser(u);setTimeout(()=>showLinks(true),300)}
+ S.kidSync=rows.some(r=>{const n=parseInt(r.a,10);return n>0&&n<12});S.who=null;SETUP_UID='';await onUser(u);setTimeout(()=>showLinks(true),300)}
 function showLinks(first){const msg=`السلام عليكم، هذا رابط صفحة أسرتنا «${C()?.name||'أسرتي'}»:\n${FAM_URL}\nافتحه، واضغط على اسمك، ثم «اطلب الكود من رب الأسرة».`;
  openSheet(`<h2>${first?'تم إنشاء أسرتك ✓':'روابط أسرتك'}</h2>${first?'<p class="mute">أنت الآن مسؤول صفحة أسرتك. أنشئ رابط الأفراد وأرسله لهم.</p><button class="btn wide" id="lk-go">إنشاء رابط الأفراد</button>':''}
  <div id="lk-box" ${first?'hidden':''}><p class="f">رابط الأفراد — أرسله لأسرتك</p><div class="lnk" dir="ltr">${esc(FAM_URL)}</div>
@@ -1116,13 +1116,20 @@ function subAll(isM){
  Store.coll('rewards',l=>{S.rewards=byId(l);schedule()});
  Store.coll('goals',l=>{S.goals=byId(l);schedule()});
  if(isM){Store.coll('users',l=>{S.reg=byId(l,'m');schedule()});Store.coll('requests',l=>{S.reqs=byId(l,'m');schedule()});Store.coll('codes',l=>{S.codes=byId(l,'m');schedule()});Store.coll('kids',l=>{S.kids=byId(l,'m');schedule()})}}
-async function onUser(u){Store.stop();S.cfg=null;S.logs={};S.quiz={};S.rewards={};S.goals={};S.reg={};S.reqs={};S.codes={};S.kids={};S.who=null;
+let UQ=0,SETUP_UID='';
+async function onUser(u){
+ if(u&&S.who==='setup'&&u.uid===SETUP_UID){S.authed=true;render();return}
+ const my=++UQ;Store.stop();S.cfg=null;S.logs={};S.quiz={};S.rewards={};S.goals={};S.reg={};S.reqs={};S.codes={};S.kids={};S.who=null;
  if(NEWP()){S.authed=true;render();return}
- if(!u){S.authed=true;render();return}
- let who=null,tmp=false;try{const s=await DB.doc(BASE+'users/'+u.uid).get();if(s.exists){who=s.data().m;tmp=!!s.data().tmp}}catch(e){console.error(e)}
- let hasCfg=false;if(!who){try{const s=await DB.doc(BASE+'family/config').get();hasCfg=s.exists;if(s.exists&&s.data().adminUid===u.uid)who='mgr'}catch(e){}}
- if(!who&&FID&&!hasCfg){try{const s=await RDB('families/'+FID).get();if(s.exists&&s.data().adminUid===u.uid){S.authed=true;S.who='setup';AU.pause();render();return}}catch(e){console.error(e)}}
+ if(!u){SETUP_UID='';S.authed=true;render();return}
+ let who=null,tmp=false,rdErr=false;try{const s=await DB.doc(BASE+'users/'+u.uid).get();if(s.exists){who=s.data().m;tmp=!!s.data().tmp}}catch(e){rdErr=true;console.error(e)}
+ if(my!==UQ)return;
+ let hasCfg=false;if(!who){try{const s=await DB.doc(BASE+'family/config').get();hasCfg=s.exists;if(s.exists&&s.data().adminUid===u.uid)who='mgr'}catch(e){rdErr=true;console.error(e)}}
+ if(my!==UQ)return;
+ if(!who&&FID&&!hasCfg){let ok=false;for(let i=0;i<3&&!ok;i++){try{const s=await RDB('families/'+FID).get();ok=true;if(s.exists&&s.data().adminUid===u.uid){if(my!==UQ)return;SETUP_UID=u.uid;S.authed=true;S.who='setup';AU.pause();render();return}}catch(e){console.error(e);await new Promise(r=>setTimeout(r,600))}if(my!==UQ)return}if(!ok)rdErr=true}
+ if(my!==UQ)return;
  if(who==='mgr')AU.pause();
+ if(!who&&rdErr){S.authed=true;render();toast('تعذر التحقق من حسابك الآن — تحقق من الاتصال ثم أعد فتح الصفحة');return}
  if(!who){S.authed=true;await AUTH.signOut();toast('هذا الحساب غير مرتبط بأحد أفراد الأسرة');return}
  S.authed=true;subAll(who==='mgr');login(who);if(tmp&&!PENDING)setTimeout(forcePw,300)}
 function boot(){render();const cf=window.FB_CONFIG;
