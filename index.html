@@ -605,11 +605,11 @@ function musSeek(){if(!auSeek)return;try{if(AU.readyState>=1){AU.currentTime=mus
 AU.addEventListener('loadedmetadata',musSeek);
 AU.addEventListener('ended',()=>{try{AU.currentTime=musCfg().start}catch(e){}AU.play().catch(()=>{})});
 ['play','pause'].forEach(ev=>AU.addEventListener(ev,()=>{if(S.rosterOk)$('#hdr').innerHTML=hdr()}));
-const musOK=()=>!ADMIN()&&!NEWP()&&S.who!=='mgr'&&S.who!=='setup';
-function musPlay(force){if(!musOK())return;const c=musCfg();if(!c.on||(!force&&!musPref()))return;AU.volume=c.vol;auStarted=true;musSeek();AU.play().catch(()=>{auStarted=false})}
-document.addEventListener('pointerdown',e=>{if(!auStarted&&!e.target.closest('[data-a=music],[data-a=mprev]'))musPlay()},true);
+const musOK=()=>!NEWP()&&S.who!=='mgr'&&S.who!=='setup';
+function musPlay(force){if(!force&&!musOK())return;const c=musCfg();if(!c.on||(!force&&!musPref()))return;AU.volume=c.vol;auStarted=true;musSeek();AU.play().catch(()=>{auStarted=false})}
+['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!auStarted&&!(e.target.closest&&e.target.closest('[data-a=music],[data-a=mprev]')))musPlay()},true));
 function hdr(){const n=NEWP()?'أسرتي':C()?.name||'أسرتي الجميلة',who=S.who==='mgr'||S.who==='setup'?'رب الأسرة':member(S.who)?.name,mon=!AU.paused;
- return `<div class="in"><span data-a="brand" style="display:flex;align-items:center;gap:10px;flex:1;cursor:default">${STAR}<span class="brand">${esc(n)}</span></span>${C()&&musCfg().on&&musOK()?`<button class="ib mus${mon?' on':''}" data-a="music" aria-pressed="${mon}" aria-label="${mon?'كتم النشيد':'تشغيل النشيد'}" title="${mon?'كتم النشيد':'تشغيل النشيد'}">${ic(mon?'music':'mute')}</button>`:''}${S.who&&who?`<span class="who">${esc(who)}</span><button class="ib" data-a="out">${ic('out')}<span>خروج</span></button>`:''}${clockH()}</div>`}
+ return `<div class="in"><span data-a="brand" style="display:flex;align-items:center;gap:10px;flex:1;cursor:default">${STAR}<span class="brand">${esc(n)}</span></span>${C()&&musCfg().on&&!NEWP()?`<button class="ib mus${mon?' on':''}" data-a="music" aria-pressed="${mon}" aria-label="${mon?'كتم النشيد':'تشغيل النشيد'}" title="${mon?'كتم النشيد':'تشغيل النشيد'}">${ic(mon?'music':'mute')}</button>`:''}${S.who&&who?`<span class="who">${esc(who)}</span><button class="ib" data-a="out">${ic('out')}<span>خروج</span></button>`:''}${clockH()}</div>`}
 function render(){MP.clear();$('#hdr').innerHTML=hdr();tick();const a=$('#app');
  if(NEWP()){a.innerHTML=newV();return}
  if(S.who==='setup'){a.innerHTML=famSetupV();return}
