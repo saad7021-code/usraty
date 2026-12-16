@@ -758,8 +758,8 @@ function memLog(m){const t=today(),now=new Date(),pym=ds(new Date(now.getFullYea
  <h2 class="sh">المكافأة الشهرية</h2><div class="card">${monthRow(m,t.slice(0,7),false)}${monthRow(m,pym,true)}<p class="mute" style="margin:8px 0 0"><small>المكافأة = نسبة إنجازك الشهري × ${esc(S.cfg.rewardMax)} ريال.</small></p></div>`}
 
 /* manager */
-function mgrV(){const tabs=[['ov','المؤشرات'],['wal','المحافظ']];if(mtnOn())tabs.push(['mtn','الجبل']);tabs.push(['rep','تقرير الجمعة'],['set','الإعدادات']);if(!tabs.some(t=>t[0]===S.tab))S.tab='ov';
- return `${tabsH(tabs)}${S.tab==='rep'?mgrRep():S.tab==='set'?mgrSet():S.tab==='wal'?mgrWal():S.tab==='mtn'?`<div class="narrow">${mtnV()}</div>`:mgrOv()}`}
+function mgrV(){const tabs=[['ov','المؤشرات'],['wal','المحافظ']];if(mtnOn())tabs.push(['mtn','الجبل']);tabs.push(['rep','تقرير الجمعة'],['set','الإعدادات']);if(!FID)tabs.push(['stats','الإحصائيات']);if(!tabs.some(t=>t[0]===S.tab))S.tab='ov';
+ return `${tabsH(tabs)}${S.tab==='stats'?statsV():S.tab==='rep'?mgrRep():S.tab==='set'?mgrSet():S.tab==='wal'?mgrWal():S.tab==='mtn'?`<div class="narrow">${mtnV()}</div>`:mgrOv()}`}
 function mgrOv(){const ms=S.cfg.members;
  if(!ms.length)return `${actBtn()}<div class="card narrow center" style="padding:40px 20px"><h2>أضف أفراد الأسرة</h2><p class="mute">لكل فرد صفحته الخاصة وكلمة مروره. أنت ترى المؤشرات والألوان والنقاط فقط.</p><button class="btn" data-a="edit-m" data-id="">${ic('plus')} إضافة فرد</button></div>${guideH()}`;
  const rq=ms.filter(m=>S.reqs[m.id]);
@@ -1006,6 +1006,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='fs-save')famSave(b)
  else if(a==='links')showLinks(false)
  else if(a==='actguide')actGuide()
+ else if(a==='stref'){S.stats=undefined;render()}
  else if(a==='mlogin')adminLogin()
  else if(a==='sub'){if(x.t==='adhkar'){const w=winState(x.s);if(w&&w.st!=='open'){toast(w.st==='soon'?'لم يبدأ وقتها بعد':'انتهى وقت هذه الأذكار');return}}const log=S.logs[S.who+'_'+today()],cur={...(log?.v?.[x.t]||{})};cur[x.s]=!cur[x.s];if(!cur[x.s])delete cur[x.s];else toast('تقبّل الله! +'+fmtN(track(x.t).pts));setVal(x.t,Object.keys(cur).length?cur:null)}
  else if(a==='gencode'){genCode(x.id)}
@@ -1068,7 +1069,7 @@ async function newSubmit(){const nw=S.nmode!=='in',nm=nw?($('#nf-n')?.value||'')
  catch(x){if(nw&&String(x.code).includes('email-already-in-use')){try{u=(await AUTH.signInWithEmailAndPassword(em,pw)).user}catch(y){bad('هذا البريد مسجّل من قبل بكلمة مرور أخرى — اختر «لدي أسرة — دخول»');return}}else{bad(AERR(x));return}}
  let fid='';try{const s=await RDB('owners/'+u.uid).get();if(s.exists)fid=s.data().f||''}catch(e){console.error(e)}
  if(!fid){if(!nw){bad('لا توجد أسرة مرتبطة بهذا الحساب — اختر «رب أسرة جديد» واكتب اسمك');return}
-  fid=genFid();try{await RDB('families/'+fid).set({adminUid:u.uid,owner:nm,email:em,created:Date.now()});await RDB('owners/'+u.uid).set({f:fid,at:Date.now()})}catch(x){console.error(x);bad('تعذر إنشاء الأسرة — تأكد من نشر قواعد Firestore الجديدة');return}}
+  fid=genFid();try{await RDB('families/'+fid).set({adminUid:u.uid,owner:nm,email:em,created:Date.now()});await RDB('owners/'+u.uid).set({f:fid,at:Date.now()});try{await RDB('stats/'+fid).set({owner:nm,created:Date.now(),count:0,at:Date.now()})}catch(e){console.error(e)}}catch(x){console.error(x);bad('تعذر إنشاء الأسرة — تأكد من نشر قواعد Firestore الجديدة');return}}
  location.href=APP_URL+'?f='+fid+'#admin'}
 function famGateV(){return `<div class="narrow login"><section class="lhero"><div class="orn"><i></i>${STAR}<i></i></div><h1>صفحة رب الأسرة</h1><p>سجّل دخولك لإكمال إنشاء أسرتك</p><div class="orn sm"><i></i><b></b><i></i></div></section><button class="btn wide mt" data-a="mlogin">${ic('lock')} دخول رب الأسرة</button></div>`}
 function famSetupV(){return `<div class="narrow"><section class="card"><h1 style="font-size:28px">إنشاء أسرتي</h1><p class="mute">اكتب أسماء أفراد أسرتك، والعمر بجانب كل اسم. من عمره أقل من 12 سنة يدخل بعمره، والكبير يدخل بكود منك وكلمة مرور خاصة به.</p>
@@ -1104,6 +1105,24 @@ function guideH(){const sm=`السلام عليكم أستاذ سعد، عندي
  <div class="row mt"><a class="btn" style="text-decoration:none" href="https://wa.me/${OWNER.intl}?text=${encodeURIComponent(sm)}" target="_blank" rel="noopener">واتساب</a><a class="btn alt" style="text-decoration:none" href="tel:+${OWNER.intl}">اتصال</a><a class="btn alt" style="text-decoration:none" href="mailto:${OWNER.email}?subject=${encodeURIComponent('اقتراح لبرنامج أسرتي')}">بريد</a></div>
  <p class="mute" style="margin:12px 0 0"><small>تعرف أسرة تستفيد؟ رابط إنشاء أسرة جديدة:</small></p><button class="btn alt wide" data-a="cpy" data-v="${esc(NEW_URL)}" data-m="نُسخ رابط إنشاء أسرة جديدة">${ic('copy')} نسخ رابط إنشاء أسرة</button></div>`}
 
+/* ---------- founder statistics (head's name, date, member count only) ---------- */
+let statsLast=-1;
+const arN=(n,one,two,few,many)=>n===1?one:n===2?two:n>2&&n<11?n+' '+few:n+' '+many;
+function syncStats(){if(!FID||S.who!=='mgr'||!S.cfg)return;const c=(S.cfg.members||[]).length;if(statsLast===c)return;statsLast=c;
+ (async()=>{let owner='',created=Date.now();try{const f=await RDB('families/'+FID).get();if(f.exists){owner=f.data().owner||'';created=f.data().created||created}}catch(e){console.error(e)}
+  try{await RDB('stats/'+FID).set({owner,created,count:c,at:Date.now()})}catch(e){console.error(e);statsLast=-1}})()}
+const dateF=new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'});
+async function loadStats(){try{const s=await DB.collection('stats').get();S.stats=s.docs.map(d=>d.data()).sort((a,b)=>(b.created||0)-(a.created||0))}catch(e){console.error(e);S.stats=[];S.statsErr=true}schedule()}
+function statsV(){if(S.stats===undefined){S.stats=null;S.statsErr=false;loadStats()}const L=S.stats;
+ if(!L)return `<div class="card center"><p class="mute">جارٍ تحميل الإحصائيات…</p></div>`;
+ const own=(S.cfg?.members||[]).length,fams=L.length,mem=L.reduce((t,x)=>t+(Number(x.count)||0),0);
+ return `<div class="narrow"><section class="wal"><div class="wtop">${ic('star')}<span>إحصائيات المشاركات</span></div><div class="wbig">${fams+1} <small>أسرة مشاركة</small></div><div class="wsub">أسرتك + ${fams?arN(fams,'أسرة جديدة','أسرتان جديدتان','أسر جديدة','أسرة جديدة'):'لا أسر جديدة بعد'}</div>
+ <div class="wch"><div><small>الأسر الجديدة</small><b>${fams}</b></div><div><small>أفراد الأسر الجديدة</small><b>${mem}</b></div><div><small>كل الأفراد</small><b>${mem+own}</b></div></div></section>
+ ${S.statsErr?'<div class="note bad">تعذر تحميل الإحصائيات — تأكد من نشر قواعد Firestore الجديدة.</div>':''}
+ <h3 class="sh">الأسر المسجّلة</h3><div class="card">${L.map((x,i)=>`<div class="lrow"><b class="rk">${i+1}</b><div style="flex:1"><b>${esc(x.owner||'رب أسرة')}</b><small class="mute">سجّل في ${x.created?dateF.format(new Date(x.created)):'—'}</small></div><span class="chip">${(Number(x.count)||0)?arN(Number(x.count),'فرد واحد','فردان','أفراد','فرداً'):'لم يُضف أفراد'}</span></div>`).join('')||'<p class="mute" style="margin:0">لا توجد أسر جديدة بعد.</p>'}</div>
+ <button class="btn alt wide mt" data-a="stref">تحديث الإحصائيات</button>
+ <p class="mute"><small>خصوصية الأسر محفوظة: لا تظهر هنا أسماء أفراد أي أسرة ولا صورهم ولا نقاطهم — فقط اسم رب الأسرة وتاريخ تسجيله وعدد أفراد أسرته.</small></p></div>`}
+
 /* ---------- live clock (day runs 6 am → midnight) and adhkar windows ---------- */
 const WIN={sabah:[6,12],masa:[18,24]};
 const fmtLeft=h=>{const t=Math.max(1,Math.ceil(h*60)),H=Math.floor(t/60),M=t%60;return H?`${H}س ${M}د`:`${M}د`};
@@ -1120,7 +1139,7 @@ setInterval(()=>{if(S.who&&S.who!=='mgr'&&S.who!=='setup'&&S.tab==='today'&&!$('
 let AUTH=null,DB=null,PENDING=null;
 const byId=(l,k)=>{const o={};l.forEach(x=>{if(x&&x[k||'id'])o[x[k||'id']]=x});return o};
 function subAll(isM){
- Store.doc('family/config',(c,cache)=>{if(!c&&cache)return;S.cfg=c?JSON.parse(JSON.stringify(c)):null;if(S.cfg){S.cfg.members=S.cfg.members||[];S.cfg.tracks=S.cfg.tracks||[]}if(S.who==='mgr'&&S.cfg)cleanup();if(S.kidSync&&S.who==='mgr'&&S.cfg){S.kidSync=false;S.cfg.members.forEach((m,i)=>setTimeout(()=>syncKid(m.id),i*700))}schedule()});
+ Store.doc('family/config',(c,cache)=>{if(!c&&cache)return;S.cfg=c?JSON.parse(JSON.stringify(c)):null;if(S.cfg){S.cfg.members=S.cfg.members||[];S.cfg.tracks=S.cfg.tracks||[]}if(S.who==='mgr'&&S.cfg)cleanup();syncStats();if(S.kidSync&&S.who==='mgr'&&S.cfg){S.kidSync=false;S.cfg.members.forEach((m,i)=>setTimeout(()=>syncKid(m.id),i*700))}schedule()});
  Store.coll('logs',l=>{S.logs=byId(l);schedule()},ds(addD(new Date(),-110)));
  Store.coll('quiz',l=>{S.quiz=byId(l);schedule()},ds(addD(new Date(),-110)));
  Store.coll('rewards',l=>{S.rewards=byId(l);schedule()});
