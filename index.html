@@ -605,11 +605,11 @@ function musSeek(){if(!auSeek)return;try{if(AU.readyState>=1){AU.currentTime=mus
 AU.addEventListener('loadedmetadata',musSeek);
 AU.addEventListener('ended',()=>{try{AU.currentTime=musCfg().start}catch(e){}AU.play().catch(()=>{})});
 ['play','pause'].forEach(ev=>AU.addEventListener(ev,()=>{if(S.rosterOk)$('#hdr').innerHTML=hdr()}));
-const musOK=()=>!NEWP()&&S.who!=='mgr'&&S.who!=='setup';
+const musOK=()=>true;
 function musPlay(force){if(!force&&!musOK())return;const c=musCfg();if(!c.on||(!force&&!musPref()))return;AU.volume=c.vol;auStarted=true;musSeek();AU.play().catch(()=>{auStarted=false})}
 ['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!auStarted&&!(e.target.closest&&e.target.closest('[data-a=music],[data-a=mprev]')))musPlay()},true));
 function hdr(){const n=NEWP()?'أسرتي':C()?.name||'أسرتي الجميلة',who=S.who==='mgr'||S.who==='setup'?'رب الأسرة':member(S.who)?.name,mon=!AU.paused;
- return `<div class="in"><span data-a="brand" style="display:flex;align-items:center;gap:10px;flex:1;cursor:default">${STAR}<span class="brand">${esc(n)}</span></span>${C()&&musCfg().on&&!NEWP()?`<button class="ib mus${mon?' on':''}" data-a="music" aria-pressed="${mon}" aria-label="${mon?'كتم النشيد':'تشغيل النشيد'}" title="${mon?'كتم النشيد':'تشغيل النشيد'}">${ic(mon?'music':'mute')}</button>`:''}${S.who&&who?`<span class="who">${esc(who)}</span><button class="ib" data-a="out">${ic('out')}<span>خروج</span></button>`:''}${clockH()}</div>`}
+ return `<div class="in"><span data-a="brand" style="display:flex;align-items:center;gap:10px;flex:1;cursor:default">${STAR}<span class="brand">${esc(n)}</span></span>${musCfg().on?`<button class="ib mus${mon?' on':''}" data-a="music" aria-pressed="${mon}" aria-label="${mon?'كتم النشيد':'تشغيل النشيد'}" title="${mon?'كتم النشيد':'تشغيل النشيد'}">${ic(mon?'music':'mute')}</button>`:''}${S.who&&who?`<span class="who">${esc(who)}</span><button class="ib" data-a="out">${ic('out')}<span>خروج</span></button>`:''}${clockH()}</div>`}
 function render(){MP.clear();$('#hdr').innerHTML=hdr();tick();const a=$('#app');
  if(NEWP()){a.innerHTML=newV();return}
  if(S.who==='setup'){a.innerHTML=famSetupV();return}
@@ -1126,13 +1126,12 @@ async function onUser(u){
  if(my!==UQ)return;
  let hasCfg=false;if(!who){try{const s=await DB.doc(BASE+'family/config').get();hasCfg=s.exists;if(s.exists&&s.data().adminUid===u.uid)who='mgr'}catch(e){rdErr=true;console.error(e)}}
  if(my!==UQ)return;
- if(!who&&FID&&!hasCfg){let ok=false;for(let i=0;i<3&&!ok;i++){try{const s=await RDB('families/'+FID).get();ok=true;if(s.exists&&s.data().adminUid===u.uid){if(my!==UQ)return;SETUP_UID=u.uid;S.authed=true;S.who='setup';AU.pause();render();return}}catch(e){console.error(e);await new Promise(r=>setTimeout(r,600))}if(my!==UQ)return}if(!ok)rdErr=true}
+ if(!who&&FID&&!hasCfg){let ok=false;for(let i=0;i<3&&!ok;i++){try{const s=await RDB('families/'+FID).get();ok=true;if(s.exists&&s.data().adminUid===u.uid){if(my!==UQ)return;SETUP_UID=u.uid;S.authed=true;S.who='setup';render();return}}catch(e){console.error(e);await new Promise(r=>setTimeout(r,600))}if(my!==UQ)return}if(!ok)rdErr=true}
  if(my!==UQ)return;
- if(who==='mgr')AU.pause();
  if(!who&&rdErr){S.authed=true;render();toast('تعذر التحقق من حسابك الآن — تحقق من الاتصال ثم أعد فتح الصفحة');return}
  if(!who){S.authed=true;await AUTH.signOut();toast('هذا الحساب غير مرتبط بأحد أفراد الأسرة');return}
  S.authed=true;subAll(who==='mgr');login(who);if(tmp&&!PENDING)setTimeout(forcePw,300)}
-function boot(){render();const cf=window.FB_CONFIG;
+function boot(){render();setTimeout(()=>{if(!auStarted)musPlay()},700);const cf=window.FB_CONFIG;
  if(!window.firebase||!cf||!cf.apiKey||/PASTE/.test(cf.apiKey)){S.err=window.firebase?'لم تُضف إعدادات Firebase بعد في ملف config.js':'تعذر تحميل مكتبة Firebase — تحقق من الاتصال ثم افتح الصفحة من جديد.';render();return}
  firebase.initializeApp(cf);AUTH=firebase.auth();DB=firebase.firestore();S.mode='db';Store.init(DB);
  const tm=setTimeout(()=>{if(!S.rosterOk){S.err='تعذر تحميل بيانات الأسرة. تحقق من الاتصال ثم افتح الصفحة من جديد.';render()}},15000);
