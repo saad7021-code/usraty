@@ -156,7 +156,7 @@ label.f,p.f{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
 .addcard{display:grid;justify-items:center;align-content:center;gap:8px;min-height:180px;text-align:center;cursor:pointer;font:inherit}
 
 .qmark{display:inline-grid;place-items:center;width:24px;height:24px;margin-inline-start:6px;vertical-align:middle;border-radius:50%;border:1px solid var(--acc);background:#fbf6ea;color:#a0784a;font:700 14px/1 "IBM Plex Sans Arabic",sans-serif;padding:0;opacity:.75}.qmark:hover,.qmark:focus-visible{opacity:1}
-.adk{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px;border:1px solid var(--line)}
+.adk{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px;border:1px solid var(--line)}.adhk-btn{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700}.adhk-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.adhk-tabs button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:18px}.adhk-tabs button[aria-selected=true]{background:var(--pri);color:#fff;border-color:var(--pri)}.dhikr{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}.dhikr.done{border-color:var(--g);background:color-mix(in srgb,var(--g) 8%,var(--card))}.dhikr p{font-size:19px;line-height:2;margin:0 0 12px}.dhikr .cnt{width:100%;min-height:56px;border-radius:14px;border:0;background:var(--soft);font-weight:700;font-size:17px}.dhikr.done .cnt{background:var(--g);color:#fff}
 .lgc{display:grid;justify-items:center;text-align:center;padding:26px 20px}.lgc form{width:100%;text-align:start}
 .lgm{width:64px;height:64px;background:var(--pri)}.lgm svg{width:30px;height:30px}
 .lgi{font-size:22px;min-height:56px;text-align:center;letter-spacing:2px}
@@ -614,7 +614,7 @@ const musOK=()=>true;
 function musPlay(force){if(!force&&!musOK())return;const c=musCfg();if(!c.on||(!force&&!musPref()))return;AU.volume=c.vol;auStarted=true;musSeek();AU.play().catch(()=>{auStarted=false})}
 ['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!auStarted&&!(e.target.closest&&e.target.closest('[data-a=music],[data-a=mprev]')))musPlay()},true));
 function hdr(){const n=NEWP()?'أسرتي':C()?.name||'أسرتي الجميلة',who=S.who==='mgr'||S.who==='setup'?'رب الأسرة':member(S.who)?.name,mon=!AU.paused;
- return `<div class="in"><span data-a="brand" style="display:flex;align-items:center;gap:10px;flex:1;cursor:default">${STAR}<span class="brand">${esc(n)}</span></span>${musCfg().on?`<button class="ib mus${mon?' on':''}" data-a="music" aria-pressed="${mon}" aria-label="${mon?'كتم النشيد':'تشغيل النشيد'}" title="${mon?'كتم النشيد':'تشغيل النشيد'}">${ic(mon?'music':'mute')}</button>`:''}${S.who&&who?`<span class="who">${esc(who)}</span><button class="ib" data-a="out">${ic('out')}<span>خروج</span></button>`:''}${clockH()}</div>`}
+ return `<div class="in"><span data-a="brand" style="display:flex;align-items:center;gap:10px;flex:1;cursor:default">${STAR}<span class="brand">${esc(n)}</span></span><button class="ib adhk-btn" data-a="adhkar">☀️🌙 أذكار الصباح والمساء</button>${musCfg().on?`<button class="ib mus${mon?' on':''}" data-a="music" aria-pressed="${mon}" aria-label="${mon?'كتم النشيد':'تشغيل النشيد'}" title="${mon?'كتم النشيد':'تشغيل النشيد'}">${ic(mon?'music':'mute')}</button>`:''}${S.who&&who?`<span class="who">${esc(who)}</span><button class="ib" data-a="out">${ic('out')}<span>خروج</span></button>`:''}${clockH()}</div>`}
 function render(){MP.clear();$('#hdr').innerHTML=hdr();tick();const a=$('#app');
  if(NEWP()){a.innerHTML=newV();return}
  if(S.who==='setup'){a.innerHTML=famSetupV();return}
@@ -996,7 +996,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  else if(a==='medit'){if(S.who==='mgr')editM(x.id)}
  else if(a==='music'){if(AU.paused){setMusPref(true);musPlay(true)}else{AU.pause();setMusPref(false)}}
  else if(a==='mprev'){const c=musCfg();AU.volume=c.vol;try{AU.currentTime=c.start}catch(e){auSeek=true}auStarted=true;setMusPref(true);AU.play().catch(()=>{})}
- else if(a==='adhkar')openSheet(`<h2 style="text-align:center">أذكار الصباح والمساء</h2><img src="adhkar.jpg" alt="أذكار الصباح والمساء" class="adk"><button class="btn alt wide mt" data-close>إغلاق</button>`)
+ else if(a==='adhkar')adhkarSheet()
  else if(a==='pray')praySheet(x.t,x.s,b.textContent.trim())
  else if(a==='cpy'){const v=x.v||'';navigator.clipboard.writeText(v).then(()=>toast(x.m||'نُسخ')).catch(()=>toast(v))}
  else if(a==='nmode'){S.nmode=x.k;render()}
@@ -1094,6 +1094,69 @@ function showLinks(first){const msg=`السلام عليكم، هذا رابط �
  <button class="btn alt wide mt" data-close>تم</button>`);
  $('#lk-go')&&($('#lk-go').onclick=e=>{e.currentTarget.remove();$('#lk-box').hidden=false})}
 const actBtn=()=>`<button class="actbtn" data-a="actguide"><span class="actic">${ic('info')}</span><span><b>طريقة تفعيل أفراد الأسرة</b><small>اضغط لتعرف خطوات تفعيل دخول أسرتك</small></span></button>`;
+
+const ADHKAR={
+sabah:[
+['آية الكرسي: «اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ» [البقرة: 255]',1],
+['«قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ»',3],
+['«قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ * وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ»',3],
+['«قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ»',3],
+['أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، ربِّ أعوذ بك من الكسل وسوء الكِبَر، ربِّ أعوذ بك من عذاب في النار وعذاب في القبر',1],
+['اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور',1],
+['اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليَّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت',1],
+['اللهم إني أصبحت أُشهدك، وأُشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمداً عبدك ورسولك',4],
+['اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر',1],
+['اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت. اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت',3],
+['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم',7],
+['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],
+['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً',3],
+['يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين',1],
+['أصبحنا وأصبح الملك لله رب العالمين، اللهم إني أسألك خير هذا اليوم: فتحه، ونصره، ونوره، وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده',1],
+['اللهم عالم الغيب والشهادة فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي، ومن شر الشيطان وشركه، وأن أقترف على نفسي سوءاً أو أجره إلى مسلم',1],
+['أعوذ بكلمات الله التامات من شر ما خلق',3],
+['اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً',1],
+['أستغفر الله وأتوب إليه',100],
+['اللهم صلِّ وسلم على نبينا محمد',10],
+['سبحان الله وبحمده',100],
+['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',100],
+['سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته',3],
+['اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضَلَع الدَّين وغلبة الرجال',1],
+['اللهم اهدني وسددني. اللهم إني أسألك الهدى والسداد',1]
+],
+masa:[
+['آية الكرسي: «اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ» [البقرة: 255]',1],
+['«قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ * لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ»',3],
+['«قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ * وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ»',3],
+['«قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَٰهِ النَّاسِ * مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ»',3],
+['أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، ربِّ أعوذ بك من الكسل وسوء الكِبَر، ربِّ أعوذ بك من عذاب في النار وعذاب في القبر',1],
+['اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير',1],
+['اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليَّ، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت',1],
+['اللهم إني أمسيت أُشهدك، وأُشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمداً عبدك ورسولك',4],
+['اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر',1],
+['اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت. اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت',3],
+['حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم',7],
+['بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم',3],
+['رضيت بالله رباً، وبالإسلام ديناً، وبمحمد صلى الله عليه وسلم نبياً',3],
+['يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين',1],
+['أمسينا وأمسى الملك لله رب العالمين، اللهم إني أسألك خير هذه الليلة: فتحها، ونصرها، ونورها، وبركتها، وهداها، وأعوذ بك من شر ما فيها وشر ما بعدها',1],
+['اللهم عالم الغيب والشهادة فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي، ومن شر الشيطان وشركه، وأن أقترف على نفسي سوءاً أو أجره إلى مسلم',1],
+['أعوذ بكلمات الله التامات من شر ما خلق',3],
+['أستغفر الله وأتوب إليه',100],
+['اللهم صلِّ وسلم على نبينا محمد',10],
+['سبحان الله وبحمده',100],
+['لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',100],
+['اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والبخل والجبن، وضَلَع الدَّين وغلبة الرجال',1],
+['اللهم اهدني وسددني. اللهم إني أسألك الهدى والسداد',1]
+]};
+let adhkMode=(new Date().getHours()>=15||new Date().getHours()<4)?'masa':'sabah';
+function adhkarSheet(){
+ const list=ADHKAR[adhkMode];
+ openSheet(`<h2 style="text-align:center">أذكار الصباح والمساء</h2><p class="mute" style="text-align:center">من حصن المسلم — اضغط عدّاد كل ذكر بعد قراءته</p><div class="adhk-tabs"><button data-adhk="sabah" aria-selected="${adhkMode==='sabah'}">☀️ أذكار الصباح</button><button data-adhk="masa" aria-selected="${adhkMode==='masa'}">🌙 أذكار المساء</button></div><div id="adhk-list">${list.map(([t,n],i)=>`<div class="dhikr" id="dh-${i}"><p>${t}</p><button class="cnt" data-dh="${i}" data-left="${n}">التكرار: ${n} — اضغط للعدّ</button></div>`).join('')}</div><button class="btn wide mt" id="adhk-done">أتممت الأذكار ✓</button><button class="btn alt wide mt" data-close>إغلاق</button>`);
+ document.querySelectorAll('[data-adhk]').forEach(b=>b.onclick=()=>{adhkMode=b.dataset.adhk;adhkarSheet()});
+ document.querySelectorAll('[data-dh]').forEach(b=>b.onclick=()=>{let l=+b.dataset.left-1;b.dataset.left=l;if(l<=0){b.textContent='تم ✓ تقبّل الله';b.closest('.dhikr').classList.add('done');b.disabled=true}else b.textContent='بقي: '+l+' — اضغط للعدّ'});
+ const done=document.getElementById('adhk-done');if(done)done.onclick=()=>{toast('تقبّل الله! أتممت أذكار '+(adhkMode==='sabah'?'الصباح':'المساء'));closeSheet()};
+}
+
 function actGuide(){openSheet(`<div class="pinw"><span class="actic big">${ic('info')}</span><h2>طريقة تفعيل أفراد الأسرة</h2></div>
  <ol class="steps"><li><b>أضف أفراد أسرتك</b> من «إضافة مشارك»: الاسم والعمر.</li><li><b>أرسل لهم «رابط الأفراد»</b> من أسفل صفحة المؤشرات.</li><li><b>كل فرد يطلب الكود:</b> يدخل على اسمه ويضغط «اطلب الكود من رب الأسرة».</li><li><b>أنشئ الكود وأرسله:</b> اضغط «المؤشرات» فيظهر لك طلبه، اضغط «أنشئ الكود» وانسخه وأرسله له.</li><li><b>يدخل الفرد بالكود</b> ويضع كلمة مروره الخاصة، ويدخل بها كل مرة بعدها.</li></ol>
  <p class="mute" style="margin:10px 0 0"><small>من عمره أقل من 12 سنة لا يحتاج كوداً: يضغط اسمه ويختار عمره.</small></p>
